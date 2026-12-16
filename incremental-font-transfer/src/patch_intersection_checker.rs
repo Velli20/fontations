@@ -59,6 +59,9 @@ impl From<PatchMap> for PatchIntersectionChecker {
         let tables = patch_map.tables.map(|table| {
             let mut entries = entries_from_table(table);
             collect_unconditional_set(&mut entries, &mut unconditional);
+            if entries.iter().all(|e| !e.should_check) {
+                entries.clear();
+            }
             entries
         });
 
@@ -164,6 +167,9 @@ fn has_intersecting_entries(
     entries: &[IntersectionEntry],
     subset_definition: &SubsetDefinition,
 ) -> bool {
+    if entries.is_empty() {
+        return false;
+    }
     let mut cache = IntersectionCache::new(entries, subset_definition);
     entries
         .iter()
